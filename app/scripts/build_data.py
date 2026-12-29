@@ -1,6 +1,7 @@
 import json
 import math
 import re
+import calendar
 from datetime import datetime
 from pathlib import Path
 
@@ -18,6 +19,10 @@ MONTH_ORDER = {
     "SEP": 9,
     "OCTUBRE": 10,
     "OCT": 10,
+    "NOVIEMBRE": 11,
+    "NOV": 11,
+    "DICIEMBRE": 12,
+    "DIC": 12,
 }
 
 MONTH_LABELS = {
@@ -26,6 +31,8 @@ MONTH_LABELS = {
     8: "Agosto 2026",
     9: "Septiembre 2026",
     10: "Octubre 2026",
+    11: "Noviembre 2026",
+    12: "Diciembre 2026",
 }
 
 
@@ -158,6 +165,9 @@ def build():
             and r["ingreso"] > 0
             and datetime.fromisoformat(r["fecha"]).weekday() < 5
         })
+        period_month = int(period[:2])
+        last_date = max(r["fecha"] for r in period_rows)
+        month_end = datetime(2026, period_month, calendar.monthrange(2026, period_month)[1]).date()
         periods.append({
             "id": period,
             "label": period_rows[0]["periodoLabel"],
@@ -166,7 +176,7 @@ def build():
             "workDays": len(work_days),
             "firstDate": min(r["fecha"] for r in period_rows),
             "lastDate": max(r["fecha"] for r in period_rows),
-            "isPartial": int(period[:2]) == 10,
+            "isPartial": datetime.fromisoformat(last_date).date() < month_end,
         })
 
     payload = {
